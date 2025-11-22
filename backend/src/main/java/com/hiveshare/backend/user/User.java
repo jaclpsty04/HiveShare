@@ -18,16 +18,14 @@ public class User {
     // Display name of the user
     private String name;
 
-    // School email (.edu). 
-    // Optional for low-risk actions, required for high-risk actions (like carpool or roommate matching)
-    @Column(unique = true, nullable = true)
+    // School email (.edu). Optional for low-risk actions, required for high-risk actions
+    @Column(unique = true)
     private String schoolEmail;
 
     // Hashed password
     private String passwordHash;
 
-    // Credit score system
-    // Default: 60 points
+    // Credit score system, default 60 points
     @Builder.Default
     private Integer creditScore = 60;
 
