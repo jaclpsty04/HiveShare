@@ -1,73 +1,57 @@
-# React + TypeScript + Vite
+# 🎓 HiveShare
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Campus sharing platform for students to split costs and find companions.
 
-Currently, two official plugins are available:
+## 🚀 Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- 🚗 **Carpool** - Share rides to reduce costs
+- 📦 **Split Shipping** - Share shipping fees
+- 🍕 **Food Orders** - Group orders for discounts
+- 🛒 **Group Buy** - Bulk purchases
+- 📱 **Phone Plans** - Share family plans
+- 🏠 **Find Roommate** - Find compatible roommates
+- 📚 **Study Buddy** - Study partners
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## 📁 Project Structure
+```
+HiveShare/
+├── frontend/          # React + TypeScript
+└── backend/           # Java Spring Boot
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## 🛠 Tech Stack
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+**Frontend:**
+- React 18 + TypeScript
+- Vite
+- React Router
+- Axios
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+**Backend:**
+- Java Spring Boot
+- PostgreSQL
+
+## 💻 Running Locally
+
+### Frontend
+```bash
+cd frontend
+npm install
+npm run dev
 ```
+Then open http://localhost:5173
+
+### Backend
+```bash
+cd backend
+./mvnw spring-boot:run
+```
+
+## 👥 Team
+
+- Frontend: [Your Name]
+- Backend: [Teammate Names]
+
+## 📅 Hackathon
+
+Built at [Hackathon Name] - Nov 2025
