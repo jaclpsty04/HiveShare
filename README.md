@@ -4,12 +4,12 @@ Campus sharing platform for students to split costs and find companions.
 
 ## 🚀 Features
 
-- 🚗 **Carpool** - Share rides to reduce costs
-- 📦 **Split Shipping** - Share shipping fees
-- 🍕 **Food Orders** - Group orders for discounts
+- 🚗 **Carpool** - Share rides
+- 📦 **Split Shipping** - Share shipping costs
+- 🍕 **Food Orders** - Group food delivery
 - 🛒 **Group Buy** - Bulk purchases
 - 📱 **Phone Plans** - Share family plans
-- 🏠 **Find Roommate** - Find compatible roommates
+- 🏠 **Find Roommate** - Find roommates
 - 📚 **Study Buddy** - Study partners
 
 ## 📁 Project Structure
@@ -19,18 +19,6 @@ HiveShare/
 └── backend/           # Java Spring Boot
 ```
 
-## 🛠 Tech Stack
-
-**Frontend:**
-- React 18 + TypeScript
-- Vite
-- React Router
-- Axios
-
-**Backend:**
-- Java Spring Boot
-- PostgreSQL
-
 ## 💻 Running Locally
 
 ### Frontend
@@ -39,7 +27,6 @@ cd frontend
 npm install
 npm run dev
 ```
-Then open http://localhost:5173
 
 ### Backend
 ```bash
@@ -47,11 +34,11 @@ cd backend
 ./mvnw spring-boot:run
 ```
 
+## 🛠 Tech Stack
+
+- Frontend: React 18 + TypeScript + Vite
+- Backend: Java Spring Boot + PostgreSQL
+
 ## 👥 Team
 
-- Frontend: [Your Name]
-- Backend: [Teammate Names]
-
-## 📅 Hackathon
-
-Built at [Hackathon Name] - Nov 2025
+Campus sharing hackathon project - Nov 2025
