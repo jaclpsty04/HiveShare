@@ -50,4 +50,31 @@ public class AuthController {
 
         return ResponseEntity.ok("Register success");
     }
+
+@PostMapping("/login")
+public ResponseEntity<?> login(@RequestBody LoginRequest req) {
+
+    // find user by email
+    var user = userRepository.findBySchoolEmail(req.getSchoolEmail())
+            .orElse(null);
+
+    if (user == null) {
+        return ResponseEntity.badRequest().body("User not found");
+    }
+
+    // check password with BCrypt
+    if (!passwordEncoder.matches(req.getPassword(), user.getPasswordHash())) {
+        return ResponseEntity.badRequest().body("Invalid password");
+    }
+
+    // return basic user info
+    return ResponseEntity.ok(
+            new LoginResponse(
+                    user.getId(),
+                    user.getName(),
+                    user.getCreditScore()
+            )
+    );
+}
+
 }
