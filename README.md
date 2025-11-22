@@ -37,7 +37,7 @@ cd backend
 ## 🛠 Tech Stack
 
 - Frontend: React 18 + TypeScript + Vite
-- Backend: Java Spring Boot + PostgreSQL
+- Backend: Java Spring Boot + H2 Database (in-memory for development)
 
 ## 👥 Team
 
