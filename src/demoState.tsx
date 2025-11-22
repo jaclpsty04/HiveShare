@@ -14,7 +14,11 @@ interface CreateOrderInput {
   location: string
   maxParticipants: number
   pricePerPerson?: number
+  lat?: number
+  lng?: number
+  fulfillment?: 'pickup_only' | 'pickup_or_delivery'
 }
+
 
 interface CreateReviewInput {
   orderId: string
@@ -88,6 +92,9 @@ export function DemoStateProvider({ children }: { children: ReactNode }) {
       pricePerPerson: input.pricePerPerson,
       creator: currentUser,
       status: 'open',
+      lat: input.lat,
+      lng: input.lng,
+      fulfillment: input.fulfillment,
     }
 
     // prepend new order

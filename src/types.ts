@@ -1,11 +1,20 @@
 // src/types.ts
 export type OrderType = 'group_buy' | 'ride_share'
 
+export type FulfillmentOption = 'pickup_only' | 'pickup_or_delivery'
+
 export interface User {
   id: string
   name: string
   email: string
   creditScore: number
+}
+
+export interface OrderItem {
+  id: string
+  name: string
+  quantity: string // e.g. "1 pack", "2 lbs"
+  note?: string
 }
 
 export interface Order {
@@ -14,7 +23,8 @@ export interface Order {
   title: string
   description?: string
   time: string
-  location: string
+  location: string // 对 ride_share 就是“上车地点”，对 group_buy 就是“自提地点”
+  destination?: string // 只对 ride_share 有意义：去 Costco / 去 Chicago 等
   maxParticipants: number
   currentParticipants: number
   pricePerPerson?: number
@@ -22,6 +32,8 @@ export interface Order {
   status: 'open' | 'closed' | 'completed'
   lat?: number
   lng?: number
+  fulfillment?: FulfillmentOption
+  items?: OrderItem[]
 }
 
 export interface CreditLog {

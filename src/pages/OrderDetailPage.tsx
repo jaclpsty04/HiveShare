@@ -51,6 +51,14 @@ export function OrderDetailPage() {
   const isFull = order.currentParticipants >= order.maxParticipants
   const canJoin = order.status === 'open' && !isFull
 
+  // fulfillment label
+  const fulfillmentLabel =
+    order.fulfillment === 'pickup_only'
+      ? 'Pickup only'
+      : order.fulfillment === 'pickup_or_delivery'
+      ? 'Pickup or delivery'
+      : 'Not specified'
+
   // reviews for this order
   const orderReviews = reviews.filter(r => r.orderId === order.id)
   const averageRating =
@@ -100,7 +108,7 @@ export function OrderDetailPage() {
 
       {/* Main layout */}
       <div className="layout-two-column">
-        {/* Left column: order details + reviews */}
+        {/* Left column: order details + items + reviews */}
         <div>
           <Card>
             <CardHeader>
@@ -138,6 +146,11 @@ export function OrderDetailPage() {
                     <dd>${order.pricePerPerson}</dd>
                   </>
                 )}
+
+                <dt style={{ color: '#64748b', fontSize: '0.9rem' }}>
+                  Fulfillment
+                </dt>
+                <dd>{fulfillmentLabel}</dd>
               </dl>
             </CardBody>
           </Card>
@@ -150,6 +163,56 @@ export function OrderDetailPage() {
               <p>{order.description || 'No additional description.'}</p>
             </CardBody>
           </Card>
+
+          {/* Items to buy / share */}
+          {order.items && order.items.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Items in this order</CardTitle>
+                <CardSubtitle>
+                  Bulk items that will be bought and shared with participants.
+                </CardSubtitle>
+              </CardHeader>
+              <CardBody>
+                <ul className="list-plain">
+                  {order.items.map(item => (
+                    <li
+                      key={item.id}
+                      style={{
+                        padding: '8px 10px',
+                        borderRadius: 10,
+                        background: '#f8fafc',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 2,
+                        marginTop: 6,
+                      }}
+                    >
+                      <div style={{ fontWeight: 500 }}>{item.name}</div>
+                      <div
+                        style={{
+                          fontSize: '0.85rem',
+                          color: '#475569',
+                        }}
+                      >
+                        {item.quantity}
+                      </div>
+                      {item.note && (
+                        <div
+                          style={{
+                            fontSize: '0.8rem',
+                            color: '#6b7280',
+                          }}
+                        >
+                          {item.note}
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </CardBody>
+            </Card>
+          )}
 
           {/* Reviews section */}
           <Card>
