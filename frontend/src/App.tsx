@@ -1,41 +1,61 @@
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
-import Home from './Home';
-import CreatePost from './CreatePost';
+// src/App.tsx
+import { NavLink, Route, Routes } from 'react-router-dom'
+import { HomePage } from './pages/HomePage'
+import { OrderDetailPage } from './pages/OrderDetailPage'
+import { NewOrderPage } from './pages/NewOrderPage'
+import { ProfilePage } from './pages/ProfilePage'
+import { MapPage } from './pages/MapPage'
 
 function App() {
   return (
-    <BrowserRouter>
-      {/* Header */}
-      <header style={{
-        background: 'white',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-        marginBottom: '24px'
-      }}>
-        <div style={{
-          maxWidth: '1200px',
-          margin: '0 auto',
-          padding: '16px 24px',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center'
-        }}>
-          <Link to="/" style={{ fontSize: '20px', fontWeight: 'bold', textDecoration: 'none', color: 'black' }}>
-            🎓 Campus Share
-          </Link>
-          <nav style={{ display: 'flex', gap: '16px' }}>
-            <Link to="/" style={{ color: '#666', textDecoration: 'none' }}>Home</Link>
-            <Link to="/new" style={{ color: '#666', textDecoration: 'none' }}>Post</Link>
-          </nav>
-        </div>
-      </header>
-      
-      {/* Routes */}
+    <div className="app-shell">
+      <nav className="app-nav">
+        <div className="app-nav-title">HiveShare</div>
+        <NavLink
+          to="/"
+          className={({ isActive }) =>
+            `app-nav-link ${isActive ? 'app-nav-link-active' : ''}`
+          }
+          end
+        >
+          Home
+        </NavLink>
+        <NavLink
+          to="/map"
+          className={({ isActive }) =>
+            `app-nav-link ${isActive ? 'app-nav-link-active' : ''}`
+          }
+        >
+          Map
+        </NavLink>
+        <NavLink
+          to="/new"
+          className={({ isActive }) =>
+            `app-nav-link ${isActive ? 'app-nav-link-active' : ''}`
+          }
+        >
+          Create
+        </NavLink>
+        <NavLink
+          to="/me"
+          className={({ isActive }) =>
+            `app-nav-link ${isActive ? 'app-nav-link-active' : ''}`
+          }
+        >
+          Profile
+        </NavLink>
+      </nav>
+
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/new" element={<CreatePost />} />
+        <Route path="/" element={<HomePage />} />
+        <Route path="/map" element={<MapPage />} />
+        <Route path="/order/:id" element={<OrderDetailPage />} />
+        <Route path="/new" element={<NewOrderPage />} />
+        <Route path="/me" element={<ProfilePage />} />
       </Routes>
-    </BrowserRouter>
-  );
+    </div>
+  )
 }
 
-export default App;
+export default App
+

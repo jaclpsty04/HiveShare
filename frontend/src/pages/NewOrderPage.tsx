@@ -1,5 +1,6 @@
 // src/pages/NewOrderPage.tsx
-import { FormEvent, useState } from 'react'
+import { useState } from 'react'
+import type { FormEvent } from 'react'
 import type { OrderType } from '../types'
 import { Link, useNavigate } from 'react-router-dom'
 import {

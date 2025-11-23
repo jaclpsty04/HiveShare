@@ -1,5 +1,6 @@
 // src/pages/OrderDetailPage.tsx
-import React, { useState, FormEvent } from 'react'
+import { useState } from 'react'
+import type { FormEvent } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import {
   Card,
