@@ -163,6 +163,17 @@ export const ordersApi = {
     })
     return handleResponse<string>(response)
   },
+
+  async leave(orderId: number, userId: number): Promise<string> {
+    const response = await fetch(`${API_BASE_URL}/orders/leave`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ orderId, userId }),
+    })
+    return handleResponse<string>(response)
+  },
 }
 
 // Users API (if needed)

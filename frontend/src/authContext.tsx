@@ -1,11 +1,12 @@
 // src/authContext.tsx
 import React, { createContext, useContext, useState, useEffect, type ReactNode } from 'react'
-import { authApi, type LoginResponse } from './api'
+import { authApi, usersApi, type LoginResponse } from './api'
 
 interface AuthContextValue {
   user: LoginResponse | null
   login: (email: string, password: string) => Promise<void>
   logout: () => void
+  refreshUser: () => Promise<void>
   isAuthenticated: boolean
   loading: boolean
 }
@@ -60,12 +61,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem('hiveshare_user')
   }
 
+  const refreshUser = async () => {
+    if (!user) {
+      return
+    }
+    try {
+      const updatedUser = await usersApi.getById(user.id)
+      const loginResponse: LoginResponse = {
+        id: updatedUser.id,
+        name: updatedUser.name,
+        creditScore: updatedUser.creditScore,
+      }
+      setUser(loginResponse)
+      localStorage.setItem('hiveshare_user', JSON.stringify(loginResponse))
+    } catch (error) {
+      console.error('Failed to refresh user info:', error)
+    }
+  }
+
   return (
     <AuthContext.Provider
       value={{
         user,
         login,
         logout,
+        refreshUser,
         isAuthenticated: !!user,
         loading,
       }}

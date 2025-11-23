@@ -1,4 +1,5 @@
 // src/pages/ProfilePage.tsx
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Card,
@@ -11,7 +12,20 @@ import { CreditScoreCard } from '../components/ui/CreditScoreCard'
 import { useAuth } from '../authContext'
 
 export function ProfilePage() {
-  const { user } = useAuth()
+  const { user, refreshUser } = useAuth()
+  const [creditScore, setCreditScore] = useState<number | null>(null)
+  
+  // Refresh user info when component mounts or user changes
+  useEffect(() => {
+    if (user) {
+      refreshUser().then(() => {
+        // Update local state after refresh
+        if (user) {
+          setCreditScore(user.creditScore)
+        }
+      })
+    }
+  }, [user, refreshUser])
   
   if (!user) {
     return (
@@ -33,7 +47,7 @@ export function ProfilePage() {
     id: String(user.id),
     name: user.name,
     email: '', // Email not in login response
-    creditScore: user.creditScore,
+    creditScore: creditScore !== null ? creditScore : user.creditScore,
   }
   
   const creditLogs: Array<{ id: string; type: 'complete' | 'cancel'; delta: number; time: string; desc: string }> = [] // Credit logs not yet implemented in backend

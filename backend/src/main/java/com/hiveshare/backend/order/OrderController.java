@@ -118,8 +118,24 @@ public class OrderController {
         Order order = orderRepository.findById(req.getOrderId())
                 .orElseThrow(() -> new RuntimeException("Order not found"));
 
-        if (order.getJoinerId() != null) {
-            return ResponseEntity.badRequest().body("Order already joined");
+        // Prevent creator from joining their own order
+        if (order.getCreatorId().equals(req.getUserId())) {
+            return ResponseEntity.badRequest().body("You cannot join your own order");
+        }
+
+        // Check if order is already full or completed
+        if (order.getStatus() == OrderStatus.COMPLETED) {
+            return ResponseEntity.badRequest().body("Order is already completed");
+        }
+
+        // Check if user has already joined
+        if (order.getJoinerId() != null && order.getJoinerId().equals(req.getUserId())) {
+            return ResponseEntity.badRequest().body("You have already joined this order");
+        }
+
+        // Check if order is already full (someone else joined)
+        if (order.getJoinerId() != null && !order.getJoinerId().equals(req.getUserId())) {
+            return ResponseEntity.badRequest().body("Order is already full");
         }
 
         order.setJoinerId(req.getUserId());
@@ -127,6 +143,32 @@ public class OrderController {
         orderRepository.save(order);
 
         return ResponseEntity.ok("User " + req.getUserId() + " joined order " + order.getId());
+    }
+
+    /**
+     * Leave an order (participant can leave before completion)
+     */
+    @PostMapping("/leave")
+    public ResponseEntity<?> leaveOrder(@RequestBody JoinOrderRequest req) {
+        Order order = orderRepository.findById(req.getOrderId())
+                .orElseThrow(() -> new RuntimeException("Order not found"));
+
+        // Only the joiner can leave
+        if (order.getJoinerId() == null || !order.getJoinerId().equals(req.getUserId())) {
+            return ResponseEntity.badRequest().body("You are not a participant of this order");
+        }
+
+        // Cannot leave if order is completed
+        if (order.getStatus() == OrderStatus.COMPLETED) {
+            return ResponseEntity.badRequest().body("Cannot leave a completed order");
+        }
+
+        // Remove joiner and set status back to OPEN
+        order.setJoinerId(null);
+        order.setStatus(OrderStatus.OPEN);
+        orderRepository.save(order);
+
+        return ResponseEntity.ok("User " + req.getUserId() + " left order " + order.getId());
     }
 
     /**
@@ -146,15 +188,15 @@ public class OrderController {
         order.setStatus(OrderStatus.COMPLETED);
         orderRepository.save(order);
 
-        // Increase credit for creator
+        // Increase credit for creator (always gets +5)
         creditService.increaseCredit(order.getCreatorId(), 5);
 
-        // Increase credit for joiner if exists
+        // Increase credit for joiner if exists (also gets +5)
         if (order.getJoinerId() != null) {
             creditService.increaseCredit(order.getJoinerId(), 5);
         }
 
-        return ResponseEntity.ok("Order completed, credit updated.");
+        return ResponseEntity.ok("Order completed. All participants received +5 credit points.");
     }
 }
 

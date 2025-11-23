@@ -15,8 +15,8 @@ import { useAppState } from '../appState'
 import { useAuth } from '../authContext'
 
 export function OrderDetailPage() {
-  const { orders, joinOrder, completeOrder, refreshOrders } = useAppState()
-  const { user } = useAuth()
+  const { orders, joinOrder, leaveOrder, completeOrder, refreshOrders } = useAppState()
+  const { user, refreshUser } = useAuth()
   const [reviews, setReviews] = useState<Array<{ id: string; orderId: string; authorName: string; rating: number; comment: string; time: string }>>([])
   
   // Refresh orders when component mounts to get latest data
@@ -27,6 +27,12 @@ export function OrderDetailPage() {
   const params = useParams()
   const orderId = params.id
   const order = orders.find(o => o.id === orderId)
+  
+  // Check if current user is the creator
+  const isCreator = user && order && String(order.creator.id) === String(user.id)
+  
+  // Check if current user has joined
+  const hasJoined = user && order && (order as any).joinerId && String((order as any).joinerId) === String(user.id)
 
   const [rating, setRating] = useState(5)
   const [comment, setComment] = useState('')
@@ -59,7 +65,7 @@ export function OrderDetailPage() {
       : 'gray'
 
   const isFull = order.currentParticipants >= order.maxParticipants
-  const canJoin = order.status === 'open' && !isFull
+  const canJoin = order.status === 'open' && !isFull && !isCreator && !hasJoined
 
   // fulfillment label
   const fulfillmentLabel =
@@ -423,42 +429,103 @@ export function OrderDetailPage() {
           <Card>
             <CardHeader>
               <CardTitle>
-                Join this {isGroupBuy ? 'group buy' : 'ride share'}
+                {isCreator 
+                  ? 'Manage this order'
+                  : hasJoined
+                  ? 'Leave this order'
+                  : `Join this ${isGroupBuy ? 'group buy' : 'ride share'}`}
               </CardTitle>
               <CardSubtitle>
-                Confirm you can commit to the time and location.
+                {isCreator
+                  ? 'You created this order. You cannot join it.'
+                  : hasJoined
+                  ? 'You can leave this order before it is completed.'
+                  : 'Confirm you can commit to the time and location.'}
               </CardSubtitle>
             </CardHeader>
             <CardBody>
-              <button
-                className="btn btn-primary"
-                style={{ width: '100%' }}
-                disabled={!canJoin || !user}
-                onClick={async () => {
-                  if (!canJoin || !user) return
-                  try {
-                    await joinOrder(order.id)
-                    alert('Successfully joined this order!')
-                  } catch (error) {
-                    alert(`Failed to join order: ${error instanceof Error ? error.message : 'Unknown error'}`)
-                  }
-                }}
-              >
-                {isFull
-                  ? 'No spots left'
-                  : order.status !== 'open'
-                  ? 'Order is closed'
-                  : 'Join now'}
-              </button>
-              <button
-                className="btn btn-ghost"
-                style={{ width: '100%', marginTop: 8 }}
-                onClick={() => {
-                  alert('In a real app this would open a chat with the host.')
-                }}
-              >
-                Message host (mock)
-              </button>
+              {isCreator ? (
+                <div style={{ padding: '12px', background: '#f1f5f9', borderRadius: 8, fontSize: '0.9rem', color: '#64748b' }}>
+                  You are the creator of this order. You cannot join your own order.
+                </div>
+              ) : hasJoined ? (
+                <button
+                  className="btn btn-ghost"
+                  style={{ width: '100%', borderColor: '#b91c1c', color: '#b91c1c' }}
+                  disabled={order.status === 'completed'}
+                  onClick={async () => {
+                    if (!user) return
+                    if (order.status === 'completed') {
+                      alert('Cannot leave a completed order')
+                      return
+                    }
+                    if (confirm('Are you sure you want to leave this order?')) {
+                      try {
+                        await leaveOrder(order.id)
+                        alert('You have left this order.')
+                      } catch (error) {
+                        alert(`Failed to leave order: ${error instanceof Error ? error.message : 'Unknown error'}`)
+                      }
+                    }
+                  }}
+                >
+                  Leave order
+                </button>
+              ) : (
+                <>
+                  <button
+                    className="btn btn-primary"
+                    style={{ width: '100%' }}
+                    disabled={!canJoin || !user}
+                    onClick={async () => {
+                      if (!canJoin || !user) return
+                      try {
+                        await joinOrder(order.id)
+                        alert('Successfully joined this order!')
+                      } catch (error) {
+                        alert(`Failed to join order: ${error instanceof Error ? error.message : 'Unknown error'}`)
+                      }
+                    }}
+                  >
+                    {isCreator
+                      ? 'You cannot join your own order'
+                      : isFull
+                      ? 'No spots left'
+                      : order.status !== 'open'
+                      ? 'Order is closed'
+                      : 'Join now'}
+                  </button>
+                  <button
+                    className="btn btn-ghost"
+                    style={{ width: '100%', marginTop: 8 }}
+                    onClick={() => {
+                      alert('In a real app this would open a chat with the host.')
+                    }}
+                  >
+                    Message host (mock)
+                  </button>
+                </>
+              )}
+              {isCreator && order.status !== 'completed' && (
+                <button
+                  className="btn btn-primary"
+                  style={{ width: '100%', marginTop: 8 }}
+                  onClick={async () => {
+                    if (!user) return
+                    if (confirm('Mark this order as completed? All participants will receive +5 credit points.')) {
+                      try {
+                        await completeOrder(order.id)
+                        await refreshUser() // Refresh user info to get updated credit score
+                        alert('Order completed! All participants received +5 credit points.')
+                      } catch (error) {
+                        alert(`Failed to complete order: ${error instanceof Error ? error.message : 'Unknown error'}`)
+                      }
+                    }
+                  }}
+                >
+                  Complete order
+                </button>
+              )}
             </CardBody>
           </Card>
         </div>

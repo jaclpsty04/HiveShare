@@ -5,7 +5,7 @@ import { useAuth } from './authContext'
 import type { Order, User } from './types'
 
 // Convert API types to frontend types
-function convertApiOrderToOrder(apiOrder: ApiOrder, creator: ApiUser): Order {
+function convertApiOrderToOrder(apiOrder: ApiOrder, creator: ApiUser): Order & { joinerId?: number } {
   return {
     id: String(apiOrder.id),
     type: apiOrder.type as 'group_buy' | 'ride_share',
@@ -27,6 +27,7 @@ function convertApiOrderToOrder(apiOrder: ApiOrder, creator: ApiUser): Order {
     lng: apiOrder.lng || undefined,
     fulfillment: apiOrder.fulfillment as 'pickup_only' | 'pickup_or_delivery' | undefined,
     category: apiOrder.category as any,
+    joinerId: apiOrder.joinerId || undefined, // Store joinerId for checking if user has joined
   }
 }
 
@@ -37,6 +38,7 @@ interface AppStateContextValue {
   refreshOrders: () => Promise<void>
   createOrder: (input: CreateOrderInput) => Promise<string>
   joinOrder: (orderId: string) => Promise<void>
+  leaveOrder: (orderId: string) => Promise<void>
   completeOrder: (orderId: string) => Promise<void>
 }
 
@@ -177,7 +179,25 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  const leaveOrder = async (orderId: string) => {
+    if (!user) {
+      throw new Error('Must be logged in to leave an order')
+    }
+
+    try {
+      await ordersApi.leave(Number(orderId), user.id)
+      await fetchOrders()
+    } catch (e) {
+      console.error('Failed to leave order:', e)
+      throw e
+    }
+  }
+
   const completeOrder = async (orderId: string) => {
+    if (!user) {
+      throw new Error('Must be logged in to complete an order')
+    }
+
     try {
       await ordersApi.complete(Number(orderId))
       await fetchOrders()
@@ -196,6 +216,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         refreshOrders: fetchOrders,
         createOrder,
         joinOrder,
+        leaveOrder,
         completeOrder,
       }}
     >
